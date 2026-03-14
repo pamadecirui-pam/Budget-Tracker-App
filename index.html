@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Budget Tracker App</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ff69b4">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body{
+      background:#ffe4f2;
+    }
+    .container{
+      max-width:600px;
+    }
+    .card{
+      border-radius:15px;
+    }
+  </style>
+  </head>
+
+<body>
+    <div class="container mt-5">
+      <div class="card shadow-lg">
+      <div class="card-header darkslategrey text-black text-center">
+      <h3>Budget Tracker</h3></div>
+    <div class="card-body">
+      <input type="text" id="item" class="form-control mb-2" placeholder="Expense Name">
+      <input type="number" id="amount" class="form-control mb-2" placeholder="Amount">
+      <button onclick="addExpense()" class="btn btn-secondary w-100 mb-2">Add Expense</button>
+      <button onclick="showExpenses()" class="btn btn-light w-100">Show Expenses</button></div>
+    </div>
+      <div class="row mt-4" id="output"></div>
+    </div>
+
+  <script>
+        if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('service-worker.js');
+      }
+
+    function addExpense(){
+      let item = document.getElementById("item").value;
+      let amount = document.getElementById("amount").value;
+
+        if(item=="" || amount==""){
+          alert("Please enter item and amount");
+        return;
+        }
+
+      let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+        expenses.push({
+        name:item,
+        price:amount  
+      });
+
+      localStorage.setItem("expenses",JSON.stringify(expenses));
+          alert("Expense Saved!");
+
+      document.getElementById("item").value="";
+      document.getElementById("amount").value="";
+      }
+
+    function showExpenses(){
+        let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+        let output = document.getElementById("output");
+            output.innerHTML="";
+            expenses.forEach(function(expense,index){
+            output.innerHTML += `
+
+    <div class="col-md-6 mb-3">
+    <div class="card text-bg-secondary shadow">
+    <div class="card-body">
+    <h5 class="card-title">${expense.name}</h5>
+    <p class="card-text">₱ ${expense.price}</p>
+    <button onclick="deleteExpense(${index})" class="btn btn-light btn-sm">Delete</button>
+    </div>
+    </div>
+    </div>
+    `;
+  });
+}
+
+    function deleteExpense(index){
+    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+    expenses.splice(index,1);
+    localStorage.setItem("expenses",JSON.stringify(expenses));
+    showExpenses();
+  }
+
+</script>
+
+</body>
+</html>
